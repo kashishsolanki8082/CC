@@ -412,7 +412,7 @@ def get_genre(genre: str):
 # RUN
 # C:\ProgramData\Anaconda3\envs\four\python.exe -m uvicorn main:app --reload
 
-
+# que 6 : customer purchase api
 import json
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
