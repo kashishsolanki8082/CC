@@ -1106,3 +1106,144 @@ def get_category(category: str):
 
 # RUN
 # C:\ProgramData\Anaconda3\envs\four\python.exe -m uvicorn main:app --reload
+
+ # que 14 iris api
+
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+import pickle
+import numpy as np
+
+app = FastAPI(title="Iris Flower Prediction API")
+
+# Load trained model
+with open("iris_model.pkl", "rb") as file:
+    model = pickle.load(file)
+
+
+# Input data
+class IrisData(BaseModel):
+    sepal_length: float = Field(gt=0)
+    sepal_width: float = Field(gt=0)
+    petal_length: float = Field(gt=0)
+    petal_width: float = Field(gt=0)
+
+
+# Home endpoint
+@app.get("/")
+def home():
+    return {"message": "Iris Prediction API is running"}
+
+
+# Prediction endpoint
+@app.post("/predict")
+def predict_iris(data: IrisData):
+
+    try:
+        # Prepare input
+        input_data = np.array([[
+            data.sepal_length,
+            data.sepal_width,
+            data.petal_length,
+            data.petal_width
+        ]])
+
+        # Predict flower class
+        prediction = model.predict(input_data)
+
+        # Convert class number to flower name
+        flower_names = {
+            0: "Setosa",
+            1: "Versicolor",
+            2: "Virginica"
+        }
+
+        result = flower_names.get(int(prediction[0]))
+
+        if result is None:
+            raise HTTPException(
+                status_code=500,
+                detail="Unknown flower prediction"
+            )
+
+        return {
+            "prediction": result,
+            "message": "Flower predicted successfully"
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Error while predicting flower"
+        )
+# que 15 package api
+
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+import pickle
+import numpy as np
+
+app = FastAPI(title="Student Package Prediction API")
+
+# Load trained model
+with open("package_model.pkl", "rb") as file:
+    model = pickle.load(file)
+
+
+# Input data
+class StudentData(BaseModel):
+    cgpa: float = Field(ge=0, le=10)
+    marks: float = Field(ge=0, le=100)
+
+
+# Home endpoint
+@app.get("/")
+def home():
+    return {"message": "Package Prediction API is running"}
+
+
+# Prediction endpoint
+@app.post("/predict")
+def predict_package(data: StudentData):
+
+    try:
+        # Prepare input
+        input_data = np.array([[
+            data.cgpa,
+            data.marks
+        ]])
+
+        # Predict package
+        prediction = model.predict(input_data)
+
+        package = float(prediction[0])
+
+        if package < 0:
+            raise HTTPException(
+                status_code=500,
+                detail="Invalid package prediction"
+            )
+
+        return {
+            "cgpa": data.cgpa,
+            "marks": data.marks,
+            "predicted_package": round(package, 2),
+            "unit": "LPA",
+            "message": "Package predicted successfully"
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Error while predicting package"
+        )
+
+
